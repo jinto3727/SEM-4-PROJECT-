@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Knowly AI — Intelligent Knowledge Assistant</title>
+<meta name="description" content="Knowly AI is a Retrieval-Augmented Generation document assistant: upload PDFs, ask questions, and get answers with exact page-level citations." />
+<meta name="theme-color" content="#081426" />
+<meta property="og:title" content="Knowly AI — Intelligent Knowledge Assistant" />
+<meta property="og:description" content="Grounded answers from your own PDFs, with the document name and original page number behind every claim." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F9CF9'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,sans-serif' font-size='17' font-weight='700' text-anchor='middle' fill='%2304101F'%3EK%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#070F1E; --bg-2:#081426; --surface:#0E1E36; --surface-2:#12253F;
+    --border:rgba(122,170,255,.14); --border-strong:rgba(122,170,255,.28);
+    --text:#E7EFFB; --muted:#93A7C4; --dim:#6F86A6;
+    --accent:#4F9CF9; --accent-2:#7BD3FF; --ok:#34D399; --warn:#FBBF24;
+    --radius:16px; --max:1120px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text); background:var(--bg);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(900px 460px at 10% -8%, rgba(79,156,249,.22), transparent 62%),
+      radial-gradient(760px 420px at 92% 0%, rgba(123,211,255,.12), transparent 58%),
+      linear-gradient(180deg,#081426 0%,#070F1E 60%);
+  }
+  a{color:var(--accent-2); text-decoration:none}
+  a:hover{text-decoration:underline}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:8px}
+  .wrap{width:100%; max-width:var(--max); margin:0 auto; padding:0 24px}
+  h1,h2,h3{line-height:1.2; letter-spacing:-.01em; margin:0}
+  p{margin:0}
+
+  /* ---------- nav ---------- */
+  header.nav{position:sticky; top:0; z-index:20; backdrop-filter:blur(12px);
+    background:rgba(7,15,30,.78); border-bottom:1px solid var(--border)}
+  .nav-inner{display:flex; align-items:center; gap:14px; height:64px}
+  .mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#4F9CF9,#7BD3FF); color:#04101F; font-weight:800;
+    box-shadow:0 8px 22px rgba(79,156,249,.35)}
+  .brand{display:flex; flex-direction:column; line-height:1.15}
+  .brand b{font-size:1rem; letter-spacing:.01em}
+  .brand span{font-size:.62rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted)}
+  nav.links{margin-left:auto; display:flex; gap:24px; font-size:.87rem}
+  nav.links a{color:var(--muted)}
+  nav.links a:hover{color:var(--text); text-decoration:none}
+  @media (max-width:760px){ nav.links{display:none} }
+
+  /* ---------- hero ---------- */
+  .hero{padding:72px 0 40px; display:grid; grid-template-columns:1.05fr .95fr; gap:52px; align-items:center}
+  .eyebrow{font-size:.68rem; letter-spacing:.2em; text-transform:uppercase; color:var(--accent-2); font-weight:600}
+  .hero h1{font-size:clamp(2rem,4.4vw,3.15rem); margin:14px 0 16px; font-weight:800}
+  .hero h1 em{font-style:normal; color:var(--accent-2)}
+  .hero p.lead{font-size:1.04rem; color:#B7C9E2; max-width:56ch}
+  .actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:26px}
+  .btn{display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:11px;
+    font-weight:600; font-size:.9rem; border:1px solid var(--border); color:var(--text);
+    background:rgba(255,255,255,.03); transition:transform .15s ease, border-color .15s ease, background .15s ease}
+  .btn:hover{text-decoration:none; transform:translateY(-1px); border-color:var(--border-strong); background:rgba(79,156,249,.12)}
+  .btn.primary{background:linear-gradient(135deg,#4F9CF9,#2F7BE0); border-color:transparent; color:#04101F;
+    box-shadow:0 10px 26px rgba(79,156,249,.28)}
+  .btn.primary:hover{color:#04101F; filter:brightness(1.06)}
+
+  .shot{margin:0; border:1px solid var(--border); border-radius:18px; overflow:hidden;
+    background:linear-gradient(160deg,rgba(18,37,63,.9),rgba(10,23,41,.9));
+    box-shadow:0 30px 70px rgba(2,8,20,.55)}
+  .shot-bar{display:flex; align-items:center; gap:7px; padding:10px 14px; border-bottom:1px solid var(--border);
+    background:rgba(255,255,255,.02)}
+  .dot{width:9px;height:9px;border-radius:50%;background:#2B4570}
+  .dot.g{background:#34D399}.dot.y{background:#FBBF24}.dot.r{background:#F97474}
+  .shot-bar span{margin-left:8px; font-size:.7rem; color:var(--dim); letter-spacing:.04em}
+  .shot img{display:block; width:100%; height:440px; object-fit:cover; object-position:top center}
+  .shot figcaption{font-size:.7rem; color:var(--dim); padding:9px 14px; border-top:1px solid var(--border);
+    background:rgba(255,255,255,.015)}
+  @media (max-width:980px){ .shot img{height:auto; max-height:520px} }
+
+  /* ---------- stats ---------- */
+  .stats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:16px 0 8px}
+  .stat{border:1px solid var(--border); border-radius:14px; padding:16px 18px;
+    background:linear-gradient(160deg,rgba(18,37,63,.78),rgba(10,23,41,.78))}
+  .stat b{display:block; font-size:1.35rem; font-weight:700}
+  .stat span{font-size:.74rem; letter-spacing:.07em; text-transform:uppercase; color:var(--muted)}
+
+  /* ---------- notice ---------- */
+  .notice{display:flex; gap:14px; align-items:flex-start; margin:26px 0 8px; padding:16px 18px;
+    border:1px solid rgba(251,191,36,.28); background:rgba(251,191,36,.07); border-radius:14px}
+  .notice .ico{flex:none; width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+    background:rgba(251,191,36,.16); color:var(--warn); font-weight:700}
+  .notice p{font-size:.87rem; color:#E4D9BC}
+  .notice b{color:#FFF3D6}
+
+  /* ---------- sections ---------- */
+  section{padding:56px 0}
+  section.alt{border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:rgba(8,20,38,.45)}
+  .kicker{font-size:.68rem; letter-spacing:.2em; text-transform:uppercase; color:var(--accent-2); font-weight:600}
+  h2{font-size:clamp(1.35rem,2.4vw,1.85rem); margin:10px 0 10px; font-weight:700}
+  .sub{color:var(--muted); max-width:70ch; font-size:.95rem}
+
+  .grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:28px}
+  .card{border:1px solid var(--border); border-radius:var(--radius); padding:20px;
+    background:linear-gradient(160deg,rgba(18,37,63,.7),rgba(10,23,41,.7)); transition:border-color .15s ease, transform .15s ease}
+  .card:hover{border-color:var(--border-strong); transform:translateY(-2px)}
+  .card h3{font-size:.98rem; margin-bottom:6px}
+  .card p{font-size:.86rem; color:var(--muted)}
+  .card .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:12px;
+    background:rgba(79,156,249,.12); border:1px solid rgba(79,156,249,.22); color:var(--accent-2); font-size:1rem}
+
+  /* ---------- steps ---------- */
+  .steps{display:grid; gap:0; margin-top:26px; counter-reset:step}
+  .step{display:grid; grid-template-columns:44px 1fr; gap:18px; padding:18px 0; border-top:1px solid var(--border)}
+  .step:last-child{border-bottom:1px solid var(--border)}
+  .step .n{counter-increment:step; width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    border:1px solid var(--border-strong); color:var(--accent-2); font-size:.82rem; font-weight:700; background:rgba(79,156,249,.08)}
+  .step .n::before{content:counter(step)}
+  .step h3{font-size:.95rem; margin-bottom:4px}
+  .step p{font-size:.86rem; color:var(--muted)}
+
+  /* ---------- code ---------- */
+  .split{display:grid; grid-template-columns:1.02fr .98fr; gap:34px; align-items:start; margin-top:26px}
+  pre{margin:0; padding:18px 20px; border-radius:14px; border:1px solid var(--border);
+    background:#050D1A; overflow:auto; font-size:.82rem; line-height:1.75; color:#CFE0F7}
+  pre .c{color:#5F7FA6}
+  pre .p{color:#7BD3FF}
+  code.inline{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.85em;
+    background:rgba(79,156,249,.1); border:1px solid rgba(79,156,249,.18); padding:1px 6px; border-radius:6px; color:#CFE0F7}
+  .note{font-size:.82rem; color:var(--dim); margin-top:12px}
+
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:22px}
+  .chip{font-size:.74rem; font-weight:500; color:#BBD6FF; background:rgba(79,156,249,.1);
+    border:1px solid rgba(79,156,249,.24); border-radius:999px; padding:5px 11px}
+
+  ul.plain{margin:14px 0 0; padding-left:18px; color:var(--muted); font-size:.88rem}
+  ul.plain li{margin-bottom:8px}
+
+  footer{border-top:1px solid var(--border); padding:30px 0 46px; color:var(--dim); font-size:.82rem}
+  .foot{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between}
+
+  @media (max-width:980px){
+    .hero{grid-template-columns:1fr; gap:34px; padding-top:52px}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .split{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:620px){
+    .grid{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr}
+    section{padding:40px 0}
+    .step{grid-template-columns:32px 1fr; gap:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important; scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="mark" aria-hidden="true">K</div>
+    <div class="brand"><b>Knowly AI</b><span>Knowledge Assistant</span></div>
+    <nav class="links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#run">Run it</a>
+      <a href="#limits">Limitations</a>
+      <a href="https://github.com/jinto3727/SEM-4-PROJECT-">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Sem 4 project · Retrieval-Augmented Generation</div>
+        <h1>Ask your PDFs.<br />Get answers with the <em>page number</em>.</h1>
+        <p class="lead">
+          Knowly AI turns a folder of documents into a searchable knowledge base.
+          It extracts every page, embeds the text locally on your CPU, retrieves the
+          passages that matter and asks Gemini to answer <strong>only</strong> from them —
+          citing the file and the original page behind each claim.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/jinto3727/SEM-4-PROJECT-">
+            View the source on GitHub
+          </a>
+          <a class="btn" href="#run">How to run it</a>
+        </div>
+      </div>
+
+      <figure class="shot">
+        <div class="shot-bar" aria-hidden="true">
+          <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+          <span>Knowly AI — upload &amp; index</span>
+        </div>
+        <img src="assets/app-home.png"
+             alt="Knowly AI document intake screen: hero panel, live document and chunk counters, and a PDF upload control."
+             width="538" height="899" loading="lazy" />
+        <figcaption>Actual app · responsive layout, captured at 538 px</figcaption>
+      </figure>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>76</b><span>offline tests</span></div>
+      <div class="stat"><b>384</b><span>embedding dimensions</span></div>
+      <div class="stat"><b>100%</b><span>page-accurate citations</span></div>
+      <div class="stat"><b>CPU</b><span>no local LLM needed</span></div>
+    </div>
+
+    <div class="notice">
+      <div class="ico" aria-hidden="true">!</div>
+      <p>
+        <b>This page is a static project site on GitHub Pages.</b>
+        It documents the project but cannot run the app: Knowly AI is a Python/Streamlit
+        service that needs a live Python process, and GitHub Pages only serves static files.
+        Run it locally with the commands below, or deploy it free on Streamlit Community Cloud.
+      </p>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="kicker">Capabilities</div>
+      <h2>Built for document questions, not general chat</h2>
+      <p class="sub">
+        Every feature exists to keep an answer traceable. If the documents do not support
+        a question, Knowly AI says so instead of inventing something plausible.
+      </p>
+
+      <div class="grid">
+        <article class="card">
+          <div class="ic" aria-hidden="true">📄</div>
+          <h3>Multi-PDF intake</h3>
+          <p>Upload several files at once. Empty, corrupt, encrypted, oversized and image-only PDFs are rejected with a specific message, never a silent failure.</p>
+        </article>
+        <article class="card">
+          <div class="ic" aria-hidden="true">🎯</div>
+          <h3>Exact page citations</h3>
+          <p>Chunks never cross a page boundary, so a source is always “file.pdf — page 7”, never an approximation. Each answer lists the passages it used.</p>
+        </article>
+        <article class="card">
+          <div class="ic" aria-hidden="true">🛡️</div>
+          <h3>Grounded, not guessed</h3>
+          <p>If retrieval finds nothing above the similarity floor, the model is not called at all. Citations that do not map to a supplied passage are stripped before display.</p>
+        </article>
+        <article class="card">
+          <div class="ic" aria-hidden="true">🧾</div>
+          <h3>Structured summaries</h3>
+          <p>Objective, methodology, key findings, conclusions and limitations — with “Not stated in the document.” where the source is silent.</p>
+        </article>
+        <article class="card">
+          <div class="ic" aria-hidden="true">⚖️</div>
+          <h3>Two-document comparison</h3>
+          <p>Similarities, differences and what is unique to each document, drawn from passages on both sides and cited the same way.</p>
+        </article>
+        <article class="card">
+          <div class="ic" aria-hidden="true">💾</div>
+          <h3>Local-first vectors</h3>
+          <p>Embeddings and the ChromaDB index stay on disk. Only the passages needed for an answer are sent to Gemini, and duplicate uploads are detected by content hash.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="how">
+    <div class="wrap">
+      <div class="kicker">Pipeline</div>
+      <h2>How an answer is produced</h2>
+      <p class="sub">Six stages, each with a single responsibility, each testable on its own.</p>
+
+      <div class="steps">
+        <div class="step"><div class="n" aria-hidden="true"></div><div>
+          <h3>Extract</h3>
+          <p>PyMuPDF reads every page of every PDF and keeps the original page numbers. Blank pages are recorded rather than dropped.</p>
+        </div></div>
+        <div class="step"><div class="n" aria-hidden="true"></div><div>
+          <h3>Chunk</h3>
+          <p>Text is split on sentence boundaries into ~1000-character windows with 150 characters of overlap. A chunk never spans two pages.</p>
+        </div></div>
+        <div class="step"><div class="n" aria-hidden="true"></div><div>
+          <h3>Embed</h3>
+          <p>Sentence Transformers’ <code class="inline">all-MiniLM-L6-v2</code> turns each chunk into a 384-dimension vector on the CPU.</p>
+        </div></div>
+        <div class="step"><div class="n" aria-hidden="true"></div><div>
+          <h3>Store</h3>
+          <p>ChromaDB persists vectors, text and metadata in <code class="inline">chroma_db/</code>. Content hashes prevent indexing the same file twice.</p>
+        </div></div>
+        <div class="step"><div class="n" aria-hidden="true"></div><div>
+          <h3>Retrieve</h3>
+          <p>The question is embedded with the same model, and the closest chunks above the similarity floor become sources <code class="inline">S1…Sn</code>.</p>
+        </div></div>
+        <div class="step"><div class="n" aria-hidden="true"></div><div>
+          <h3>Answer &amp; verify</h3>
+          <p>Gemini receives only those labelled passages plus strict grounding rules. The response is then checked: unknown citations are removed, and no support means a fixed “not found” answer.</p>
+        </div></div>
+      </div>
+
+      <div class="chips" aria-label="Technology stack">
+        <span class="chip">Python 3.11</span>
+        <span class="chip">Streamlit</span>
+        <span class="chip">PyMuPDF</span>
+        <span class="chip">Sentence Transformers</span>
+        <span class="chip">ChromaDB</span>
+        <span class="chip">google-genai</span>
+        <span class="chip">python-dotenv</span>
+        <span class="chip">Pytest</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="run">
+    <div class="wrap">
+      <div class="kicker">Quickstart</div>
+      <h2>Run it on your own machine</h2>
+      <p class="sub">
+        Requires Python 3.11 and a free Google AI Studio API key. The first indexing run
+        downloads the ~90&nbsp;MB embedding model once; after that everything is local except the answer itself.
+      </p>
+
+      <div class="split">
+        <div>
+<pre><code><span class="c"># 1. clone and install</span>
+git clone https://github.com/jinto3727/SEM-4-PROJECT-.git
+cd SEM-4-PROJECT-
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+<span class="c"># 2. add your key</span>
+Copy-Item .env.example .env
+<span class="c">#    then set GEMINI_API_KEY in .env</span>
+
+<span class="c"># 3. launch</span>
+<span class="p">streamlit run app.py</span></code></pre>
+          <p class="note">Opens on <a href="http://localhost:8501">localhost:8501</a>. Your key stays in <code class="inline">.env</code>, which is git-ignored and never displayed in the interface.</p>
+        </div>
+
+        <div>
+          <h3 style="font-size:.98rem; margin-bottom:10px">Prefer a hosted demo?</h3>
+          <p style="font-size:.88rem; color:var(--muted)">
+            Streamlit Community Cloud runs the app straight from this repository on a free tier:
+          </p>
+          <ul class="plain">
+            <li>Sign in at <a href="https://share.streamlit.io">share.streamlit.io</a> with GitHub.</li>
+            <li>Create an app from this repo, branch <code class="inline">main</code>, file <code class="inline">app.py</code>.</li>
+            <li>Add <code class="inline">GEMINI_API_KEY</code> under <em>Secrets</em>, then deploy.</li>
+          </ul>
+          <p class="note">That gives a live URL of the running assistant, which GitHub Pages cannot provide.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="limits">
+    <div class="wrap">
+      <div class="kicker">Honest scope</div>
+      <h2>What it does not do</h2>
+      <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <article class="card">
+          <h3>No OCR</h3>
+          <p>Image-only scans must be OCR’d (for example with <code class="inline">ocrmypdf</code>) before upload; the app reports this clearly rather than indexing an empty page.</p>
+        </article>
+        <article class="card">
+          <h3>No tables or layout parsing</h3>
+          <p>Text is extracted as plain text, so multi-column layouts and tables lose their structure.</p>
+        </article>
+        <article class="card">
+          <h3>Single-user and local</h3>
+          <p>There is no authentication or multi-tenancy; the vector store is a local SQLite-backed folder.</p>
+        </article>
+        <article class="card">
+          <h3>Dense retrieval only</h3>
+          <p>No BM25 hybrid or cross-encoder re-ranker yet, and free-tier Gemini quotas still apply.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>Knowly AI · Intelligent Knowledge Assistant · student RAG project</span>
+    <span>
+      <a href="https://github.com/jinto3727/SEM-4-PROJECT-">Repository</a> ·
+      <a href="https://github.com/jinto3727/SEM-4-PROJECT-/blob/main/README.md">Documentation</a> ·
+      <a href="https://aistudio.google.com/apikey">Get a Gemini key</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>
