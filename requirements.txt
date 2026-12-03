@@ -1,0 +1,16 @@
+# Knowly AI runtime dependencies (Python 3.11)
+streamlit>=1.40,<2
+pymupdf>=1.24,<2
+sentence-transformers>=3.0,<6
+chromadb>=1.0,<2
+google-genai>=1.0,<4
+python-dotenv>=1.0,<2
+
+# Windows only: recent wheels of these two ship unsigned native DLLs that Windows
+# Smart App Control blocks on some machines ("An Application Control policy has
+# blocked this file"). The pinned versions below are known to load.
+grpcio==1.62.2 ; sys_platform == "win32"
+regex==2025.10.22 ; sys_platform == "win32"
+
+# Development / testing
+pytest>=8.0,<9
