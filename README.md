@@ -9,6 +9,13 @@ Built as a final-year style student project that runs comfortably on a CPU-only 
 (no GPU, no local LLM). Embeddings are computed locally; only the final answer is generated
 by Google Gemini.
 
+**Live project site:** <https://jinto3727.github.io/SEM-4-PROJECT-/> — features, architecture,
+pipeline diagram, screenshots and quick-start in one page.
+
+> The project site is a static overview. The Streamlit app itself needs Python and runs on your
+own machine (see [Running the application](#running-the-application)) — GitHub Pages can only
+serve static files, so it cannot host the app.
+
 ---
 
 ## Features
